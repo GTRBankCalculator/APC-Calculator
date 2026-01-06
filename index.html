@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APC Calculator</title>
+  <style>
+    :root{
+      --bg1:#0b1220;
+      --bg2:#0f1a33;
+      --card:#0f1b34cc;
+      --stroke:#24365f;
+      --text:#eaf0ff;
+      --muted:#a9b7dd;
+      --accent:#6ea8ff;
+      --accent2:#9b7bff;
+      --shadow: 0 16px 50px rgba(0,0,0,.45);
+      --radius:18px;
+      --radius2:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(110,168,255,.25), transparent 55%),
+        radial-gradient(900px 500px at 95% 10%, rgba(155,123,255,.18), transparent 55%),
+        radial-gradient(700px 500px at 60% 90%, rgba(46,229,157,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+      padding:28px 18px 60px;
+    }
+    .wrap{max-width:1100px;margin:0 auto}
+    header{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+      margin-bottom:18px;
+    }
+    .brand h1{
+      margin:0;
+      font-size: clamp(28px, 3.2vw, 44px);
+      letter-spacing:.4px;
+      line-height:1.05;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .brand p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:16px;
+      align-items:start;
+      margin-top:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--stroke);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 16px;
+      border-bottom:1px solid rgba(36,54,95,.7);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      background: linear-gradient(180deg, rgba(110,168,255,.12), transparent);
+    }
+    .card .hd .title{
+      font-weight:700;
+      letter-spacing:.3px;
+    }
+    .card .bd{padding:16px}
+    .row{display:grid; grid-template-columns: 1fr 1fr; gap:12px}
+    @media (max-width: 560px){
+      .row{grid-template-columns:1fr}
+    }
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:0 0 6px;
+    }
+    select, input{
+      width:100%;
+      padding:10px 11px;
+      border-radius:12px;
+      border:1px solid rgba(36,54,95,.9);
+      background: rgba(10,16,30,.75);
+      color:var(--text);
+      outline:none;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+    }
+    select:focus, input:focus{
+      border-color: rgba(110,168,255,.85);
+      box-shadow: 0 0 0 3px rgba(110,168,255,.18);
+    }
+
+    .pill{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(110,168,255,.55);
+      color:rgba(234,240,255,.92);
+      background: rgba(110,168,255,.08);
+      white-space:nowrap;
+    }
+
+    .results{
+      display:grid;
+      gap:12px;
+      padding:16px;
+    }
+    .stat{
+      border:1px solid rgba(36,54,95,.75);
+      border-radius:var(--radius2);
+      padding:12px 12px;
+      background: rgba(10,16,30,.55);
+    }
+    .stat .k{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:6px;
+    }
+    .stat .v{
+      font-size:22px;
+      font-weight:800;
+      letter-spacing:.3px;
+    }
+    .stat .sub{
+      margin-top:6px;
+      font-size:12px;
+      color:rgba(169,183,221,.95);
+      line-height:1.35;
+    }
+
+    .list{
+      margin:8px 0 0;
+      padding:0 0 0 16px;
+      color:rgba(234,240,255,.92);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .list li{margin:6px 0}
+
+    .btnrow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .btn{
+      cursor:pointer;
+      border:1px solid rgba(110,168,255,.6);
+      background: rgba(110,168,255,.10);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .btn:hover{background: rgba(110,168,255,.16)}
+    .btn.secondary{
+      border-color: rgba(36,54,95,.9);
+      background: rgba(10,16,30,.55);
+    }
+    .btn.secondary:hover{background: rgba(10,16,30,.75)}
+
+    /* Big copy button */
+    .btnBig{
+      cursor:pointer;
+      border:1px solid rgba(110,168,255,.75);
+      background: linear-gradient(90deg, rgba(110,168,255,.18), rgba(155,123,255,.14));
+      color:rgba(234,240,255,.98);
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:900;
+      letter-spacing:.35px;
+      font-family:var(--mono);
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+      user-select:none;
+    }
+    .btnBig:hover{
+      background: linear-gradient(90deg, rgba(110,168,255,.26), rgba(155,123,255,.20));
+    }
+    .btnBig:active{
+      transform: scale(.98);
+    }
+    /* Copy animation state */
+    .btnBig.copied{
+      transform: scale(1.03);
+      box-shadow: 0 0 0 4px rgba(110,168,255,.18), 0 16px 40px rgba(0,0,0,.35);
+      background: linear-gradient(90deg, rgba(46,229,157,.22), rgba(110,168,255,.20));
+    }
+
+    footer{
+      margin-top:16px;
+      color:rgba(169,183,221,.8);
+      font-size:12px;
+      text-align:center;
+    }
+    .hide{display:none !important;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>APC Calculator</h1>
+        <p>Created by Jolly</p>
+      </div>
+      <div class="pill" id="liveSummary">Ready</div>
+    </header>
+
+    <div class="grid">
+      <!-- INPUTS -->
+      <section class="card">
+        <div class="hd">
+          <div class="title">Inputs</div>
+          <div class="pill">Banks + MRAP + Gear</div>
+        </div>
+        <div class="bd">
+          <div class="row">
+            <div>
+              <label for="scenario">Scenario</label>
+              <select id="scenario">
+                <option value="bank_syrta">Bank: Syrta / Zaros / Neochori</option>
+                <option value="bank_altis">Bank: Altis Treasury / USS Destroyers / Military Compound</option>
+              </select>
+            </div>
+            <div>
+              <label for="rank">Your Rank</label>
+              <select id="rank">
+                <option value="PCSO">PCSO</option>
+                <option value="PC">PC</option>
+                <option value="SPC">SPC</option>
+                <option value="DC">DC</option>
+                <option value="DS">DS</option>
+                <option value="INSP">INSP</option>
+                <option value="CINSP">C/INSP</option>
+                <option value="SUPT">SUPT</option>
+                <option value="CSUPT">C/SUPT</option>
+                <option value="ACC">A/CC+</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <div>
+              <label for="unit">Unit</label>
+              <select id="unit">
+                <option value="regular">Regular</option>
+                <option value="tfu">TFU</option>
+                <option value="npas">NPAS</option>
+              </select>
+            </div>
+            <div id="tfuWrap" class="hide">
+              <label for="tfuLevel">TFU Level</label>
+              <select id="tfuLevel">
+                <option value="1">TFU 1</option>
+                <option value="2">TFU 2</option>
+                <option value="3">TFU 3</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <div>
+              <label for="rebels">How many rebels involved?</label>
+              <input id="rebels" type="number" min="0" value="10" />
+            </div>
+            <div>
+              <label for="enemyMraps">How many enemy MRAPs/Ifrits present?</label>
+              <input id="enemyMraps" type="number" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <div>
+              <label for="suptPresent">SUPT+ present (can drop LSVs to lower ranks when 8+ rebels)</label>
+              <select id="suptPresent">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div>
+              <label for="lsvStyle">LSV Type</label>
+              <select id="lsvStyle">
+                <option value="both">Show both (if eligible)</option>
+                <option value="light">Only LSV (Light)</option>
+                <option value="doored">Only LSV (Doored)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btnrow">
+            <button class="btn secondary" id="resetBtn">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OUTPUTS -->
+      <section class="card">
+        <div class="hd">
+          <div class="title">Output</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="pill" id="scenarioBadge">Bank</div>
+            <button class="btnBig" id="copySummaryBtn">COPY</button>
+          </div>
+        </div>
+
+        <div class="results">
+          <div class="stat" id="statPolice">
+            <div class="k">
+              <span>Max police allowed to respond</span>
+              <span class="pill" id="ratioPill">Auto</span>
+            </div>
+            <div class="v" id="maxPolice">—</div>
+            <div class="sub" id="maxPoliceSub"></div>
+          </div>
+
+          <div class="stat" id="statHeavies">
+            <div class="k">
+              <span>Heavies allowed</span>
+              <span class="pill">Rounds UP</span>
+            </div>
+            <div class="v" id="heavies">—</div>
+            <div class="sub" id="heaviesSub"></div>
+          </div>
+
+          <div class="stat" id="statSpecials">
+            <div class="k">
+              <span>Specials allowed</span>
+              <span class="pill">Bank rules</span>
+            </div>
+            <div class="v" id="specialsCount">—</div>
+            <div class="sub" id="specialsList"></div>
+          </div>
+
+          <div class="stat">
+            <div class="k">
+              <span>Vehicles you can bring</span>
+              <span class="pill">Rank + scenario</span>
+            </div>
+            <ul class="list" id="vehiclesList"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      This tool is a quick-reference calculator. Always follow server rules & OC direction.
+    </footer>
+  </div>
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const clampInt = (n) => Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+    const ceilInt = (n) => Math.ceil(Math.max(0, n));
+
+    // Rank order
+    const RANK = ["PCSO","PC","SPC","DC","DS","INSP","CINSP","SUPT","CSUPT","ACC"];
+    const rankGE = (a,b) => RANK.indexOf(a) >= RANK.indexOf(b);
+
+    // Vehicles:
+    // - SUV and Hatchback are UNMARKED
+    // - Quadbike removed
+    // - Hunter removed
+    // - LSVs are handled separately (logic-based)
+    const VEHICLES = [
+      { key:"SUV (Unmarked)", marked:false, minRank:"PCSO" },
+      { key:"Hatchback (Unmarked)", marked:false, minRank:"PCSO" },
+      { key:"Van Transport/Cargo", marked:true, minRank:"PC" },
+      { key:"Offroad", marked:true, minRank:"PC" },
+      { key:"Zamak Transport (Covered)", marked:true, minRank:"DC" },
+      { key:"Van Transport/Cargo (Unmarked)", marked:false, minRank:"CINSP" },
+      { key:"Offroad (Unmarked)", marked:false, minRank:"CINSP" },
+
+      // OC can give an Ifrit to anybody PC+ (your note)
+      { key:"Ifrit (MRAP)", marked:false, minRank:"PC" }
+    ];
+
+    function getScenarioRules(scn){
+      if(scn === "bank_syrta"){
+        return {
+          name: "Syrta/Zaros/Neochori",
+          ratioText: "2:1 (Police:Rebel)",
+          policeMaxNumber: (rebels)=> clampInt(rebels) * 2,
+          policeMaxText: (rebels)=> String(clampInt(rebels) * 2),
+
+          // Heavies: 0.5:1 rounded UP
+          heaviesNumber: (rebels)=> ceilInt(clampInt(rebels) * 0.5),
+          heaviesText: (rebels)=> String(ceilInt(clampInt(rebels) * 0.5)),
+
+          specials: (rebels)=> {
+            const r = clampInt(rebels);
+            const out = [];
+            if(r >= 12) out.push({label:"Zafir 7.62", qty:1});
+            if(r >= 8)  out.push({label:"Cyrus / MAR-10", qty:1});
+            if(r >= 8)  out.push({label:"Type 115 .50 BW mags", qty: "2 mags to 1 officer"});
+            return out;
+          },
+
+          ifritMax: (enemyMraps)=> clampInt(enemyMraps),
+        };
+      }
+
+      // Altis / USS / Military Compound
+      return {
+        name: "Altis Treasury / USS Destroyers / Military Compound",
+        ratioText: "No max on cops",
+        policeMaxNumber: ()=> null,
+        policeMaxText: ()=> "No limit",
+
+        heaviesNumber: ()=> null,
+        heaviesText: ()=> "No limit",
+
+        specials: (rebels)=> {
+          const r = clampInt(rebels);
+          const out = [];
+          out.push({label:"Zafir 7.62", qty:1});
+          if(r >= 14) out.push({label:"Zafir 7.62 (2nd)", qty:1});
+
+          out.push({label:"Cyrus / MAR-10", qty:1});
+          if(r >= 10) out.push({label:"Cyrus / MAR-10 (2nd)", qty:1});
+
+          out.push({label:"Type 115 .50 BW mags", qty:"2 mags to 2 officers"});
+          return out;
+        },
+
+        // MRAPs: max(2, enemy+1) - same as your previous logic
+        ifritMax: (enemyMraps)=> Math.max(2, clampInt(enemyMraps) + 1),
+      };
+    }
+
+    function specialsToLines(specials){
+      if(!specials.length) return ["None"];
+      return specials.map(s=>{
+        if(typeof s.qty === "number") return `${s.label} x${s.qty}`;
+        return `${s.label} — ${s.qty}`;
+      });
+    }
+
+    // ---- LSV Logic (NO enemy LSV input) ----
+    // Default:
+    //  - LSV (Light) allowed DC+
+    //  - LSV (Doored) allowed INSP+
+    // SUPT+ present + 8+ rebels => allow PC+ to use them (models SUPT+ "drop")
+    function getLSVsAllowed({rank, rebels, suptPresent, lsvStyle}){
+      const r = clampInt(rebels);
+      const suptDrop = (suptPresent === "yes") && r >= 8;
+
+      const canLightByRank  = rankGE(rank, "DC");
+      const canDooredByRank = rankGE(rank, "INSP");
+
+      const canReceiveDrop = suptDrop && rankGE(rank, "PC");
+
+      const allowLight  = canLightByRank  || canReceiveDrop;
+      const allowDoored = canDooredByRank || canReceiveDrop;
+
+      const out = [];
+      if(lsvStyle === "light"){
+        if(allowLight) out.push("LSV (Light)");
+        return out;
+      }
+      if(lsvStyle === "doored"){
+        if(allowDoored) out.push("LSV (Doored)");
+        return out;
+      }
+
+      // both
+      if(allowLight) out.push("LSV (Light)");
+      if(allowDoored) out.push("LSV (Doored)");
+      return out;
+    }
+
+    function allowedVehicles({scenario, rank, unit, tfuLevel, enemyMraps, rebels, suptPresent, lsvStyle}){
+      const rules = getScenarioRules(scenario);
+      const list = [];
+      const banksAllowUnmarkedForAll = scenario.startsWith("bank_");
+
+      // Base vehicles
+      for(const v of VEHICLES){
+        if(!rankGE(rank, v.minRank)) continue;
+
+        if(!v.marked){
+          // On banks: unmarked variants shown on vehicle page apply
+          if(!banksAllowUnmarkedForAll){
+            // Off-banks: unmarked normally needs C/INSP+
+            if(!rankGE(rank, "CINSP")) continue;
+          }
+        }
+
+        if(v.key.includes("Ifrit")){
+          const maxIfrit = rules.ifritMax(enemyMraps);
+          if(maxIfrit <= 0) continue;
+          list.push(`${v.key} — up to ${maxIfrit}`);
+          continue;
+        }
+
+        list.push(v.key);
+      }
+
+      // LSVs (police can take)
+      if(scenario.startsWith("bank_")){
+        const lsvs = getLSVsAllowed({rank, rebels, suptPresent, lsvStyle});
+        for(const x of lsvs) list.push(x);
+      }
+
+      // TFU extra (kept)
+      if(unit === "tfu" && String(tfuLevel) === "3"){
+        list.push("LSV/Qilin (Light) — TFU3 (where permitted)");
+      }
+
+      return [...new Set(list)];
+    }
+
+    async function safeCopy(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        copyAnimate();
+      }catch(e){
+        alert("Could not copy automatically. Copy this manually:\n\n" + text);
+      }
+    }
+
+    function copyAnimate(){
+      const btn = $("copySummaryBtn");
+      const oldText = btn.textContent;
+      btn.textContent = "COPIED ✅";
+      btn.classList.add("copied");
+      $("liveSummary").textContent = "Copied ✅";
+
+      setTimeout(()=>{
+        btn.classList.remove("copied");
+        btn.textContent = oldText;
+        render();
+      }, 900);
+    }
+
+    // Copy format you requested
+    function copyFormatText(){
+      const scenario = $("scenario").value;
+      const rebels = clampInt(parseFloat($("rebels").value));
+      const enemyMraps = clampInt(parseFloat($("enemyMraps").value));
+      const rules = getScenarioRules(scenario);
+
+      const ifrits = rules.ifritMax(enemyMraps);
+      const heavies = rules.heaviesText(rebels);
+      const allowed = rules.policeMaxText(rebels);
+
+      const specials = rules.specials(rebels);
+      const specialLines = specialsToLines(specials);
+
+      return [
+        `Ifrits - ${ifrits}`,
+        `Heavies - ${heavies}`,
+        `Specials - ${specialLines.join(" | ")}`,
+        `Allowed to respond - ${allowed}`
+      ].join("\n");
+    }
+
+    function render(){
+      const scenario = $("scenario").value;
+      const rank = $("rank").value;
+      const unit = $("unit").value;
+      const tfuLevel = $("tfuLevel").value;
+
+      const rebels = clampInt(parseFloat($("rebels").value));
+      const enemyMraps = clampInt(parseFloat($("enemyMraps").value));
+      const suptPresent = $("suptPresent").value;
+      const lsvStyle = $("lsvStyle").value;
+
+      const rules = getScenarioRules(scenario);
+
+      $("scenarioBadge").textContent = rules.name;
+      $("liveSummary").textContent = `${rules.name} • Rebels: ${rebels} • Enemy MRAPs: ${enemyMraps}`;
+
+      // Police max
+      const policeMax = rules.policeMaxNumber(rebels);
+      $("maxPolice").textContent = rules.policeMaxText(rebels);
+      $("ratioPill").textContent = rules.ratioText;
+      $("maxPoliceSub").textContent = (policeMax === null)
+        ? "No maximum attendance limit for this bank."
+        : `Calculated automatically from rebels (${rebels}).`;
+
+      // Heavies
+      const heaviesNum = rules.heaviesNumber(rebels);
+      $("heavies").textContent = rules.heaviesText(rebels);
+      $("heaviesSub").textContent = (heaviesNum === null)
+        ? "No heavy limit listed for this bank."
+        : `0.5:1 rounded up → ${heaviesNum}`;
+
+      // Specials
+      const specials = rules.specials(rebels);
+      let specialsCount = 0;
+      for(const s of specials){
+        specialsCount += (typeof s.qty === "number") ? s.qty : 1;
+      }
+      $("specialsCount").textContent = specials.length ? String(specialsCount) : "0";
+
+      if(!specials.length){
+        $("specialsList").innerHTML = `<span style="color:rgba(169,183,221,.95)">None</span>`;
+      }else{
+        const lines = specials.map(s => {
+          if(typeof s.qty === "number") return `• ${s.label} × ${s.qty}`;
+          return `• ${s.label} — ${s.qty}`;
+        }).join("<br/>");
+        $("specialsList").innerHTML = lines;
+      }
+
+      // Vehicles
+      const vehicles = allowedVehicles({
+        scenario, rank, unit, tfuLevel,
+        enemyMraps, rebels, suptPresent, lsvStyle
+      });
+
+      const ul = $("vehiclesList");
+      ul.innerHTML = "";
+      if(!vehicles.length){
+        const li = document.createElement("li");
+        li.textContent = "No vehicles available for the current inputs.";
+        ul.appendChild(li);
+      }else{
+        for(const v of vehicles){
+          const li = document.createElement("li");
+          li.textContent = v;
+          ul.appendChild(li);
+        }
+      }
+
+      // TFU dropdown visibility
+      $("tfuWrap").classList.toggle("hide", unit !== "tfu");
+    }
+
+    // Events
+    ["scenario","rank","unit","tfuLevel","rebels","enemyMraps","suptPresent","lsvStyle"].forEach(id=>{
+      $(id).addEventListener("input", render);
+      $(id).addEventListener("change", render);
+    });
+
+    $("copySummaryBtn").addEventListener("click", ()=> safeCopy(copyFormatText()));
+
+    $("resetBtn").addEventListener("click", ()=>{
+      $("scenario").value = "bank_syrta";
+      $("rank").value = "PC";
+      $("unit").value = "regular";
+      $("tfuLevel").value = "1";
+      $("rebels").value = 10;
+      $("enemyMraps").value = 0;
+      $("suptPresent").value = "no";
+      $("lsvStyle").value = "both";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
